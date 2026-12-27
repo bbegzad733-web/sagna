@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Прайс SAGNA</title>
+<style>
+:root{--bg:#f1efe8;--ink:#14231b;--mute:#5d6a62;--card:#fbfaf6;--line:#d9d6cb;--g:#014421;--w:#b9784a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1511;--ink:#ece9df;--mute:#9aa79f;--card:#131f19;--line:#25362d}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#ece9df;padding:12px 14px 10px}
+header h1{margin:0 0 8px;font-size:18px}
+.row{display:flex;gap:8px}
+input,select{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:0;font:inherit;background:#f6f5ef;color:#14231b}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px}
+.chips button.on{background:var(--g);color:#ece9df;border-color:var(--g)}
+main{padding:8px 14px 40px;max-width:720px;margin:0 auto}
+.n{color:var(--mute);font-size:13px;margin:6px 2px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:10px 0;padding:14px 16px}
+.t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.t b{font-size:18px}.p{font-weight:700;font-size:18px;color:var(--g);white-space:nowrap}
+@media(prefers-color-scheme:dark){.p{color:var(--w)}}
+.m{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:12px;background:var(--line);border-radius:999px;padding:2px 10px;margin:4px 6px 0 0}
+.pt{margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line);font-size:14px}
+.pt div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.b{margin-top:10px;display:flex;gap:8px}.b button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px}
+.b button.pr{background:var(--g);color:#ece9df;border-color:var(--g)}
+.ok{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>Прайс SAGNA</h1><div class="row"><input id="q" type="search" placeholder="Поиск: название, цвет, размер"><select id="s"><option value="n">По названию</option><option value="a">Дешевле</option><option value="d">Дороже</option></select></div></header>
+<div class="chips" id="chips"></div>
+<main><div class="n" id="cnt"></div><div id="list"></div></main>
+<script src="config.js"></script>
+<script>
+var D=null,cat='Все';
+function $(s){return document.querySelector(s)}
+function h(t,a,k){var e=document.createElement(t);for(var x in a){if(x=='c')e.className=a[x];else if(x=='t')e.textContent=a[x];else if(x.slice(0,2)=='on')e[x]=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){if(c)e.append(c)});return e}
+function pn(p){return +String(p||'').replace(/\D/g,'')||0}
+function fp(p){p=String(p||'').trim();if(!p)return 'цена не указана';return /[A-Za-zА-Яа-я]/.test(p)?p:p+' сум'}
+function fs(z){return String(z||'').split('\n').map(function(r){r=r.trim();return /[A-Za-zА-Яа-я]/.test(r)?r:r?r+' см':''}).filter(Boolean).join(', ')}
+function clean(s){return String(s||'').replace(/[\u200b\u00ad]/g,'').trim()}
+function colors(it){return (it.colors||[]).map(function(c){return clean(c[0])}).filter(Boolean)}
+function info(it){var L=[];L.push('SAGNA: '+it.name);L.push('Цена: '+fp(it.price));if(it.size)L.push('Размер: '+fs(it.size));
+if(it.pillows)L.push('Подушки: '+it.pillows);if(it.poufs)L.push('Пуфики: '+it.poufs);
+if((it.parts||[]).length){L.push('Состав'+(it.sep?' (части продаются отдельно)':'')+':');it.parts.forEach(function(p){L.push('• '+p.n+(p.q>1?' ×'+p.q:'')+(p.s&&/\d/.test(p.s)&&!/сум/.test(p.s)?', '+fs(p.s):'')+(p.p?' — '+fp(p.p):''))})}
+var c=colors(it);if(c.length)L.push('Цвета: '+c.join(', '));if(it.order)L.push('Можно заказать в нужной ткани из каталога.');return L.join('\n')}
+function copy(it,btn){var t=info(it);if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share({text:t}).catch(function(){})}else{ok(t)}}
+function ok(t){function done(){var n=h('div',{c:'ok',t:'Скопировано'});document.body.append(n);setTimeout(function(){n.remove()},1600)}
+try{navigator.clipboard.writeText(t).then(done,function(){fb(t,done)})}catch(e){fb(t,done)}}
+function fb(t,done){var a=h('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}
+function render(){var q=$('#q').value.toLowerCase().trim(),so=$('#s').value,L=(D.items||[]).filter(function(i){return cat=='Все'||i.cat==cat}).filter(function(i){if(!q)return true;return (i.name+' '+i.cat+' '+(i.size||'')+' '+colors(i).join(' ')+' '+(i.parts||[]).map(function(p){return p.n}).join(' ')).toLowerCase().indexOf(q)>=0});
+if(so=='a')L.sort(function(a,b){return pn(a.price)-pn(b.price)});if(so=='d')L.sort(function(a,b){return pn(b.price)-pn(a.price)});if(so=='n')L.sort(function(a,b){return String(a.name).localeCompare(b.name,'ru')});
+$('#cnt').textContent='Найдено: '+L.length;var box=$('#list');box.innerHTML='';
+L.forEach(function(it){var k=[h('div',{c:'t'},[h('b',{t:it.name}),h('span',{c:'p',t:fp(it.price)})]),h('div',{},[h('span',{c:'tag',t:it.cat}),it.sep?h('span',{c:'tag',t:'части отдельно'}):null,it.order?h('span',{c:'tag',t:'под заказ'}):null])];
+var m=[];if(it.size)m.push('Размер: '+fs(it.size));if(it.pillows)m.push('подушки: '+it.pillows);if(it.poufs)m.push('пуфики: '+it.poufs);if(m.length)k.push(h('div',{c:'m',t:m.join(' · ')}));
+if((it.parts||[]).length)k.push(h('div',{c:'pt'},it.parts.map(function(p){return h('div',{},[h('span',{t:p.n+(p.q>1?' ×'+p.q:'')+(p.s&&/\d/.test(p.s)&&!/сум/.test(p.s)?', '+fs(p.s):'')}),h('b',{t:p.p?fp(p.p):'—'})])})));
+var c=colors(it);if(c.length)k.push(h('div',{c:'m',t:'Цвета: '+c.join(', ')}));
+k.push(h('div',{c:'b'},[h('button',{c:'pr',t:'Отправить клиенту',onclick:function(){copy(it)}}),h('button',{t:'Скопировать',onclick:function(){ok(info(it))}})]));box.append(h('div',{c:'c'},k))});}
+function chips(){var C=['Все'].concat(D.cats||[]),b=$('#chips');b.innerHTML='';C.forEach(function(c){b.append(h('button',{c:c==cat?'on':'',t:c,onclick:function(){cat=c;chips();render()}}))})}
+function go(d){D=d;chips();render()}
+$('#q').oninput=function(){render()};$('#s').onchange=function(){render()};
+var C=window.SAGNA_CFG||{};
+fetch(C.url+'/rest/v1/site?id=eq.1&select=data',{headers:{apikey:C.key,Authorization:'Bearer '+C.key},cache:'no-store'}).then(function(r){return r.json()}).then(function(j){go(j[0].data)}).catch(function(){$('#cnt').textContent='Не удалось загрузить данные. Проверьте интернет.'});
+</script>
+</body>
+</html>
